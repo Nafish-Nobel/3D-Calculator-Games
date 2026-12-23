@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="braun">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALC-3D — Interactive 3D Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Studio Backdrop -->
+  <div class="stage" id="stage">
+    <div class="studio-glow"></div>
+    <div class="studio-grid"></div>
+
+    <!-- Floating Top Controls -->
+    <header class="hud hud-top">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>CALC-3D</span>
+        <span class="brand-sub">MK IV</span>
+      </div>
+
+      <div class="hud-group" role="group" aria-label="Material theme">
+        <button class="pill active" data-theme-btn="braun" title="Braun Classic">
+          <span class="swatch swatch-braun"></span>Classic
+        </button>
+        <button class="pill" data-theme-btn="obsidian" title="Obsidian Pro">
+          <span class="swatch swatch-obsidian"></span>Obsidian
+        </button>
+        <button class="pill" data-theme-btn="mint" title="Retro Frost">
+          <span class="swatch swatch-mint"></span>Frost
+        </button>
+      </div>
+
+      <div class="hud-group">
+        <button class="pill" id="btn-snake" title="Play Snake on LCD">Snake</button>
+        <button class="pill" id="btn-sci" title="Toggle scientific keys">SCI</button>
+        <button class="pill" id="btn-sound" title="Toggle key sound" aria-pressed="true">SFX</button>
+        <button class="pill" id="btn-history" title="Toggle history tape">Tape</button>
+      </div>
+    </header>
+
+    <!-- 3D Viewport -->
+    <main class="viewport" id="viewport">
+      <!-- Dynamic floor shadow -->
+      <div class="floor-shadow" id="floor-shadow"></div>
+
+      <!-- 3D Calculator Rig -->
+      <div class="calc-rig" id="calc-rig">
+        <div class="calc-body" id="calc-body">
+
+          <!-- FRONT FACE -->
+          <section class="face face-front">
+            <div class="front-sheen" id="front-sheen"></div>
+
+            <!-- Header Strip -->
+            <div class="calc-header">
+              <div class="calc-model">
+                <span class="led" id="power-led" title="Active"></span>
+                <span>DM-3D</span>
+              </div>
+              <div class="solar-strip" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <!-- Recessed LCD Display -->
+            <div class="display-bezel">
+              <div class="wall-inner wall-inner-top"></div>
+              <div class="wall-inner wall-inner-bottom"></div>
+              <div class="wall-inner wall-inner-left"></div>
+              <div class="wall-inner wall-inner-right"></div>
+
+              <button class="display-screen" id="display-screen" type="button" title="Click to copy result">
+                <div class="display-glass-glare" id="display-glare"></div>
+                <div class="display-meta">
+                  <span class="meta-badge" id="angle-badge">DEG</span>
+                  <span class="meta-badge hidden" id="mem-badge">M</span>
+                  <span class="meta-badge hidden" id="copy-badge">COPIED</span>
+                  <span class="display-op" id="display-op"></span>
+                </div>
+                <div class="display-expr" id="display-expr">&nbsp;</div>
+                <div class="display-value" id="display-value">0</div>
+                <div class="snake-stage" id="snake-stage" aria-hidden="true">
+                  <div class="snake-hud">
+                    <span id="snake-score">SCR 000</span>
+                    <span id="snake-state">SNAKE</span>
+                    <span id="snake-best">HI 000</span>
+                  </div>
+                  <canvas id="snake-canvas" width="220" height="120"></canvas>
+                  <div class="snake-hint" id="snake-hint">8↑ 2↓ 4← 6→ · = PLAY</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Scientific Drawer (smoothly revealed inside 3D chassis) -->
+            <div class="sci-panel" id="sci-panel" aria-hidden="true">
+              <div class="sci-grid">
+                <button class="key-3d key-sci" data-action="angle" id="key-angle" type="button" aria-label="Toggle degrees or radians">
+                  <span class="key-cap"><span class="key-label">DEG</span></span>
+                  <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+                </button>
+                <button class="key-3d key-sci" data-fn="sin" type="button"><span class="key-cap"><span class="key-label">sin</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-fn="cos" type="button"><span class="key-cap"><span class="key-label">cos</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-fn="tan" type="button"><span class="key-cap"><span class="key-label">tan</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-fn="sqrt" type="button"><span class="key-cap"><span class="key-label">√x</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+
+                <button class="key-3d key-sci" data-fn="sq" type="button"><span class="key-cap"><span class="key-label">x²</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-op="^" type="button"><span class="key-cap"><span class="key-label">xʸ</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-fn="ln" type="button"><span class="key-cap"><span class="key-label">ln</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-token="(" type="button"><span class="key-cap"><span class="key-label">(</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+                <button class="key-3d key-sci" data-token=")" type="button"><span class="key-cap"><span class="key-label">)</span></span><span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span></button>
+              </div>
+            </div>
+
+            <!-- Main Tactile 3D Keypad -->
+            <div class="keypad">
+              <!-- Row 1 -->
+              <button class="key-3d key-func" data-action="clear" data-key="Escape" type="button">
+                <span class="key-cap"><span class="key-label">AC</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-func" data-action="sign" type="button">
+                <span class="key-cap"><span class="key-label">±</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-func" data-action="percent" data-key="%" type="button">
+                <span class="key-cap"><span class="key-label">%</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-op" data-op="/" data-key="/" type="button">
+                <span class="key-cap"><span class="key-label">÷</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+
+              <!-- Row 2 -->
+              <button class="key-3d key-num" data-digit="7" data-key="7" type="button">
+                <span class="key-cap"><span class="key-label">7</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="8" data-key="8" type="button">
+                <span class="key-cap"><span class="key-label">8</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="9" data-key="9" type="button">
+                <span class="key-cap"><span class="key-label">9</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-op" data-op="*" data-key="*" type="button">
+                <span class="key-cap"><span class="key-label">×</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+
+              <!-- Row 3 -->
+              <button class="key-3d key-num" data-digit="4" data-key="4" type="button">
+                <span class="key-cap"><span class="key-label">4</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="5" data-key="5" type="button">
+                <span class="key-cap"><span class="key-label">5</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="6" data-key="6" type="button">
+                <span class="key-cap"><span class="key-label">6</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-op" data-op="-" data-key="-" type="button">
+                <span class="key-cap"><span class="key-label">−</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+
+              <!-- Row 4 -->
+              <button class="key-3d key-num" data-digit="1" data-key="1" type="button">
+                <span class="key-cap"><span class="key-label">1</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="2" data-key="2" type="button">
+                <span class="key-cap"><span class="key-label">2</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="3" data-key="3" type="button">
+                <span class="key-cap"><span class="key-label">3</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-op" data-op="+" data-key="+" type="button">
+                <span class="key-cap"><span class="key-label">+</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+
+              <!-- Row 5 -->
+              <button class="key-3d key-num" data-action="backspace" data-key="Backspace" type="button" aria-label="Backspace">
+                <span class="key-cap"><span class="key-label">⌫</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-digit="0" data-key="0" type="button">
+                <span class="key-cap"><span class="key-label">0</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-num" data-action="decimal" data-key="." type="button">
+                <span class="key-cap"><span class="key-label">.</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+              <button class="key-3d key-eq" data-action="equals" data-key="Enter" type="button">
+                <span class="key-cap"><span class="key-label">=</span></span>
+                <span class="key-side k-top"></span><span class="key-side k-bottom"></span><span class="key-side k-left"></span><span class="key-side k-right"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- BACK FACE -->
+          <section class="face face-back" aria-hidden="true">
+            <div class="rubber-foot foot-tl"></div>
+            <div class="rubber-foot foot-tr"></div>
+            <div class="rubber-foot foot-bl"></div>
+            <div class="rubber-foot foot-br"></div>
+
+            <div class="back-plate">
+              <div class="back-logo">CALC-3D</div>
+              <div class="back-spec">PRECISION DESK CALCULATOR · MODEL DM-3D</div>
+              <div class="back-spec">DUAL POWER · SOLAR / CR2032 3V</div>
+              <div class="back-serial">SN 2026-0419-MK4</div>
+            </div>
+
+            <div class="battery-door">
+              <span class="screw"></span>
+              <span class="door-label">OPEN ▾</span>
+            </div>
+          </section>
+
+          <!-- EXTRUDED SIDE WALLS -->
+          <div class="face face-top" aria-hidden="true"></div>
+          <div class="face face-bottom" aria-hidden="true">
+            <span class="port-usb"></span>
+          </div>
+          <div class="face face-left" aria-hidden="true">
+            <span class="side-grip"></span>
+          </div>
+          <div class="face face-right" aria-hidden="true">
+            <span class="side-grip"></span>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Collapsible History Tape -->
+    <aside class="tape-drawer" id="tape-drawer" aria-label="Calculation history">
+      <div class="tape-header">
+        <span>HISTORY TAPE</span>
+        <button class="tape-clear" id="btn-clear-history" type="button">Clear</button>
+      </div>
+      <div class="tape-list" id="tape-list">
+        <div class="tape-empty">No calculations yet.</div>
+      </div>
+    </aside>
+
+    <!-- Floating Bottom Camera Controls -->
+    <footer class="hud hud-bottom">
+      <div class="hud-group" role="group" aria-label="Camera presets">
+        <button class="pill active" data-cam="desk">Desk</button>
+        <button class="pill" data-cam="front">Front</button>
+        <button class="pill" data-cam="side">Side</button>
+        <button class="pill" data-cam="back">Back</button>
+        <button class="pill" id="btn-flip" title="Spin 360 degrees">360°</button>
+      </div>
+      <span class="hud-hint">Drag background to orbit · Scroll to zoom</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
